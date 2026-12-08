@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Arm Sim: program a robot arm in Python</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 28 L14 14 L28 10' stroke='%23ededed' stroke-width='4' fill='none' stroke-linecap='round'/><rect x='24' y='6' width='8' height='8' fill='%23f59e0b'/></svg>" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <strong>Arm Sim</strong>
+        <span>Program a two-link robot arm in Python</span>
+      </div>
+      <div class="actions">
+        <label class="select">
+          <span>Example</span>
+          <select id="examples"></select>
+        </label>
+        <span id="status" class="status">Loading Python…</span>
+        <button type="button" id="stop" class="secondary" hidden>Stop</button>
+        <button type="button" id="run" class="primary">Run <kbd>Ctrl ↵</kbd></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="code">
+        <div id="editor"></div>
+        <div class="console">
+          <div class="console-head">
+            <span>Output</span>
+            <button type="button" id="clear" class="ghost">Clear</button>
+          </div>
+          <pre id="output"></pre>
+        </div>
+      </section>
+
+      <section class="stage">
+        <canvas id="canvas"></canvas>
+        <div class="transport">
+          <button type="button" id="play" class="secondary icon" aria-label="Play">▶</button>
+          <input id="scrub" type="range" min="0" max="1" step="any" value="0" aria-label="Time" />
+          <span id="clock" class="clock">0.0 / 0.0 s</span>
+          <label class="select">
+            <span>Speed</span>
+            <select id="speed">
+              <option value="fit" selected>Whole run in 10 s</option>
+              <option value="1">1×</option>
+              <option value="5">5×</option>
+              <option value="10">10×</option>
+              <option value="30">30×</option>
+              <option value="60">60×</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="gif">
+          <div class="gif-options">
+            <strong>Record a GIF</strong>
+            <label class="select">
+              <span>Length</span>
+              <select id="gif-length">
+                <option value="5">5 s</option>
+                <option value="10" selected>10 s</option>
+                <option value="15">15 s</option>
+                <option value="20">20 s</option>
+              </select>
+            </label>
+            <label class="select">
+              <span>Frames/s</span>
+              <select id="gif-fps">
+                <option value="10">10</option>
+                <option value="15" selected>15</option>
+                <option value="20">20</option>
+              </select>
+            </label>
+            <label class="select">
+              <span>Width</span>
+              <select id="gif-width">
+                <option value="600">600 px</option>
+                <option value="900" selected>900 px</option>
+                <option value="1200">1200 px</option>
+              </select>
+            </label>
+            <button type="button" id="record" class="primary">Record GIF</button>
+          </div>
+          <progress id="gif-progress" max="1" value="0" hidden></progress>
+          <div id="gif-result" hidden>
+            <img id="gif-preview" alt="Recorded GIF" />
+            <button type="button" id="gif-download" class="primary">Download GIF</button>
+          </div>
+        </div>
+
+        <details class="reference">
+          <summary>How to control the arm</summary>
+          <p>
+            Your program runs first, then the simulator plays back every pose it recorded. Angles are in
+            <b>degrees</b>: <code>theta1</code> is the shoulder from the +x axis, <code>theta2</code> is the elbow
+            from the first link. Lengths are in metres, time in seconds.
+          </p>
+          <dl>
+            <dt><code>arm.set_angles(theta1, theta2)</code></dt>
+            <dd>Point both joints. Records one frame at the current time.</dd>
+            <dt><code>arm.wait(seconds)</code></dt>
+            <dd>Let time pass. The arm holds its pose.</dd>
+            <dt><code>arm.move(theta1, theta2, seconds)</code></dt>
+            <dd>Turn both joints smoothly to new angles.</dd>
+            <dt><code>arm.plot(name, value, unit)</code></dt>
+            <dd>Add a point to the chart on the right, such as a joint speed in <code>"°/s"</code>.</dd>
+            <dt><code>arm.line(x0, y0, x1, y1, label)</code>, <code>arm.point(x, y, label)</code></dt>
+            <dd>Draw a path or a target on the arm panel. The label is optional.</dd>
+            <dt><code>arm.title(arm_title, plot_title)</code></dt>
+            <dd>Set the titles of the two panels.</dd>
+            <dt><code>arm.tip()</code>, <code>arm.elbow()</code>, <code>arm.angles()</code>, <code>arm.time()</code></dt>
+            <dd>Read where the arm is now. <code>tip()</code> is forward kinematics.</dd>
+            <dt><code>arm.links(L1, L2)</code></dt>
+            <dd>Change the link lengths. Both start at 8.5 m.</dd>
+          </dl>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
